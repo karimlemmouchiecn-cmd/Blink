@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Blink - Sign Up</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:Arial,sans-serif;
+    background:linear-gradient(135deg,#E7F0FA,#7BA4D0);
+}
+.box{
+    background:#fff;
+    width:100%;
+    max-width:360px;
+    padding:30px;
+    border-radius:18px;
+    box-shadow:0 12px 30px rgba(0,0,0,.2);
+}
+h2{
+    margin:0 0 20px;
+    text-align:center;
+    color:#0D2440;
+}
+input{
+    width:100%;
+    padding:12px;
+    margin-top:12px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    font-size:15px;
+}
+button{
+    width:100%;
+    margin-top:18px;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    background:#2E5E99;
+    color:#fff;
+    cursor:pointer;
+}
+p{
+    text-align:center;
+    margin-top:15px;
+}
+a{
+    color:#2E5E99;
+    font-weight:bold;
+    text-decoration:none;
+}
+</style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Create Account</h2>
+
+    <input id="email" type="email" placeholder="Email">
+    <input id="password" type="password" placeholder="Password (min 6 chars)">
+
+    <button onclick="signup()">Sign up</button>
+
+    <p>
+        Already have an account?
+        <a href="login.html">Login</a>
+    </p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword } from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, set } from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+/* Firebase config */
+const firebaseConfig = {
+  apiKey: "AIzaSyCYiQqdKsI-9n8ixTTB8b1Amc5ezREwEE4",
+  authDomain: "blinkecn.firebaseapp.com",
+  databaseURL: "https://blinkecn-default-rtdb.firebaseio.com",
+  projectId: "blinkecn",
+  storageBucket: "blinkecn.firebasestorage.app",
+  messagingSenderId: "535420368546",
+  appId: "1:535420368546:web:2aa17ab13857a6b85989fb"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+/* Sign up */
+window.signup = function(){
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if(!email || !password){
+        alert("Fill all fields");
+        return;
+    }
+
+    createUserWithEmailAndPassword(auth,email,password)
+    .then(user=>{
+        const uid = user.user.uid;
+
+        // Save user (email hidden, UID public)
+        set(ref(db,"users/"+uid),{
+            uid: uid,
+            createdAt: Date.now()
+        });
+
+        alert("Account created.\nYour UID:\n"+uid);
+        window.location.href = "login.html";
+    })
+    .catch(err=>{
+        alert(err.message);
+    });
+}
+</script>
+
+</body>
+</html>

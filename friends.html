@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Blink - Friends</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#E7F0FA;
+}
+.header{
+    background:#0D2440;
+    color:#fff;
+    padding:14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.header button{
+    background:#7BA4D0;
+    border:none;
+    padding:8px 12px;
+    border-radius:6px;
+    cursor:pointer;
+}
+.container{
+    padding:15px;
+}
+.section{
+    background:#fff;
+    padding:12px;
+    border-radius:10px;
+    margin-bottom:15px;
+}
+h3{
+    margin:0 0 10px;
+    color:#2E5E99;
+}
+input{
+    width:100%;
+    padding:10px;
+    margin-bottom:8px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+button.action{
+    padding:8px 12px;
+    margin-left:6px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+.add{ background:#2E5E99; color:#fff; }
+.accept{ background:#4CAF50; color:#fff; }
+.cancel{ background:#f44336; color:#fff; }
+.chat{ background:#7BA4D0; }
+.item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:6px;
+}
+.uid{
+    font-size:13px;
+    color:#333;
+    word-break:break-all;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <div>Friends</div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+
+    <div class="section">
+        <h3>Add Friend (UID)</h3>
+        <input id="addUid" placeholder="Enter UID">
+        <button class="action add" onclick="sendRequest()">Send Request</button>
+    </div>
+
+    <div class="section">
+        <h3>Friend Requests</h3>
+        <div id="requests"></div>
+    </div>
+
+    <div class="section">
+        <h3>Your Friends</h3>
+        <div id="friends"></div>
+    </div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, remove, onValue } from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+/* 🔐 Protection: Refresh = Logout */
+if(!sessionStorage.getItem("loggedIn")){
+    window.location.href = "welcome.html";
+}
+
+const uid = sessionStorage.getItem("uid");
+
+/* Firebase */
+const firebaseConfig = {
+  apiKey: "AIzaSyCYiQqdKsI-9n8ixTTB8b1Amc5ezREwEE4",
+  authDomain: "blinkecn.firebaseapp.com",
+  databaseURL: "https://blinkecn-default-rtdb.firebaseio.com",
+  projectId: "blinkecn",
+  storageBucket: "blinkecn.firebasestorage.app",
+  messagingSenderId: "535420368546",
+  appId: "1:535420368546:web:2aa17ab13857a6b85989fb"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+/* Logout */
+window.logout = function(){
+    sessionStorage.clear();
+    window.location.href = "welcome.html";
+}
+
+/* Send friend request */
+window.sendRequest = function(){
+    const target = document.getElementById("addUid").value.trim();
+    if(!target || target === uid){
+        alert("Invalid UID");
+        return;
+    }
+    set(ref(db,`requests/${target}/${uid}`),true);
+    alert("Request sent");
+}
+
+/* Load requests */
+onValue(ref(db,`requests/${uid}`),snap=>{
+    const box = document.getElementById("requests");
+    box.innerHTML = "";
+    snap.forEach(s=>{
+        const from = s.key;
+        box.innerHTML += `
+        <div class="item">
+            <span class="uid">${from}</span>
+            <div>
+                <button class="action accept" onclick="accept('${from}')">Accept</button>
+                <button class="action cancel" onclick="reject('${from}')">Reject</button>
+            </div>
+        </div>`;
+    });
+});
+
+/* Accept */
+window.accept = function(from){
+    set(ref(db,`friends/${uid}/${from}`),true);
+    set(ref(db,`friends/${from}/${uid}`),true);
+    remove(ref(db,`requests/${uid}/${from}`));
+}
+
+/* Reject */
+window.reject = function(from){
+    remove(ref(db,`requests/${uid}/${from}`));
+}
+
+/* Load friends */
+onValue(ref(db,`friends/${uid}`),snap=>{
+    const box = document.getElementById("friends");
+    box.innerHTML = "";
+    snap.forEach(s=>{
+        const f = s.key;
+        box.innerHTML += `
+        <div class="item">
+            <span class="uid">${f}</span>
+            <div>
+                <button class="action chat" onclick="chat('${f}')">Chat</button>
+                <button class="action cancel" onclick="unfriend('${f}')">Unfriend</button>
+            </div>
+        </div>`;
+    });
+});
+
+/* Chat */
+window.chat = function(f){
+    window.location.href = "chat.html?uid="+f;
+}
+
+/* Unfriend (delete chat later) */
+window.unfriend = function(f){
+    remove(ref(db,`friends/${uid}/${f}`));
+    remove(ref(db,`friends/${f}/${uid}`));
+    remove(ref(db,`chats/${uid}_${f}`));
+    remove(ref(db,`chats/${f}_${uid}`));
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Blink</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:Arial, sans-serif;
+    background:linear-gradient(135deg,#E7F0FA,#7BA4D0);
+}
+
+.box{
+    background:#fff;
+    width:100%;
+    max-width:360px;
+    padding:30px;
+    border-radius:18px;
+    text-align:center;
+    box-shadow:0 12px 30px rgba(0,0,0,0.2);
+}
+
+h1{
+    margin:0 0 25px;
+    color:#0D2440;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:15px;
+    font-size:16px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.login{
+    background:#2E5E99;
+    color:#fff;
+}
+
+.signup{
+    background:#7BA4D0;
+    color:#0D2440;
+}
+</style>
+</head>
+<body>
+
+<div class="box">
+    <h1>Blink</h1>
+
+    <button class="login" onclick="location.href='login.html'">
+        Login
+    </button>
+
+    <button class="signup" onclick="location.href='signup.html'">
+        Sign up
+    </button>
+</div>
+
+</body>
+</html>

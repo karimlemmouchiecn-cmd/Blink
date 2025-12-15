@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Blink - Chat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#E7F0FA;
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+}
+.header{
+    background:#0D2440;
+    color:#fff;
+    padding:12px;
+    display:flex;
+    align-items:center;
+}
+.header button{
+    background:#7BA4D0;
+    border:none;
+    padding:8px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    margin-right:10px;
+}
+.messages{
+    flex:1;
+    padding:12px;
+    overflow-y:auto;
+}
+.msg{
+    margin-bottom:8px;
+    max-width:70%;
+    padding:10px;
+    border-radius:10px;
+    font-size:14px;
+}
+.me{
+    background:#2E5E99;
+    color:#fff;
+    margin-left:auto;
+}
+.other{
+    background:#fff;
+    color:#000;
+}
+.inputBox{
+    display:flex;
+    padding:10px;
+    background:#fff;
+}
+.inputBox input{
+    flex:1;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+.inputBox button{
+    margin-left:8px;
+    padding:10px 14px;
+    border:none;
+    border-radius:8px;
+    background:#2E5E99;
+    color:#fff;
+    cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <button onclick="goBack()">← Friends</button>
+    <div id="chatTitle">Chat</div>
+</div>
+
+<div id="messages" class="messages"></div>
+
+<div class="inputBox">
+    <input id="text" placeholder="Type a message">
+    <button onclick="send()">Send</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, push, onValue } from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+/* 🔐 Protection */
+if(!sessionStorage.getItem("loggedIn")){
+    window.location.href = "welcome.html";
+}
+
+const myUid = sessionStorage.getItem("uid");
+const params = new URLSearchParams(window.location.search);
+const otherUid = params.get("uid");
+
+if(!otherUid){
+    window.location.href = "friends.html";
+}
+
+/* Firebase */
+const firebaseConfig = {
+  apiKey: "AIzaSyCYiQqdKsI-9n8ixTTB8b1Amc5ezREwEE4",
+  authDomain: "blinkecn.firebaseapp.com",
+  databaseURL: "https://blinkecn-default-rtdb.firebaseio.com",
+  projectId: "blinkecn",
+  storageBucket: "blinkecn.firebasestorage.app",
+  messagingSenderId: "535420368546",
+  appId: "1:535420368546:web:2aa17ab13857a6b85989fb"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+/* Chat ID (same for both users) */
+const chatId = myUid < otherUid ? `${myUid}_${otherUid}` : `${otherUid}_${myUid}`;
+const chatRef = ref(db,"chats/"+chatId);
+
+document.getElementById("chatTitle").textContent = otherUid;
+
+/* Load messages */
+onValue(chatRef,snap=>{
+    const box = document.getElementById("messages");
+    box.innerHTML = "";
+    snap.forEach(s=>{
+        const m = s.val();
+        const div = document.createElement("div");
+        div.className = "msg " + (m.from === myUid ? "me" : "other");
+        div.textContent = m.text;
+        box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+});
+
+/* Send */
+window.send = function(){
+    const text = document.getElementById("text").value.trim();
+    if(!text) return;
+
+    push(chatRef,{
+        from: myUid,
+        text: text,
+        time: Date.now()
+    });
+
+    document.getElementById("text").value = "";
+}
+
+/* Back */
+window.goBack = function(){
+    window.location.href = "friends.html";
+}
+</script>
+
+</body>
+</html>
